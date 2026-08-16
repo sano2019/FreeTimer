@@ -1,0 +1,63 @@
+# ====================================================================
+# 1. Dependency Management
+# ====================================================================
+# Blocks the massive external package registry tree from being committed
+node_modules/
+/node_modules
+jspm_packages/
+web_modules/
+
+# ====================================================================
+# 2. Build Artifacts and Compilations
+# ====================================================================
+# Webpack production output folders containing your compiled React sites
+dist/
+build/
+out/
+bin/
+obj/
+
+# ====================================================================
+# 3. Office Add-in & Sideloading Cache Files
+# ====================================================================
+# Local debugging configuration and certificate files generated during npm start
+.webpack/
+.server/
+cert.crt
+cert.key
+localhost.crt
+localhost.key
+
+# Automated logs created by the office-addin-debugging tools
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# ====================================================================
+# 4. IDE and Environment Security Configuration
+# ====================================================================
+# Local environment variables containing private server URLs or domain names
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Code editor metadata configurations
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# ====================================================================
+# 5. Operating System Junk File Exclusion
+# ====================================================================
+# Mac and Windows index files that bloat commit logs
+.DS_Store
+Thumbs.db
