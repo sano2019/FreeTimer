@@ -13,15 +13,15 @@ const ALARM_SOUNDS = [
     url: alarmClock1
   },
   { 
-    name: "Classic Electronic Alert", 
+    name: "Mechanical Bell Alarm", 
     url: alarmClock2
   },
   { 
-    name: "Industrial Buzzer Alert", 
+    name: "Electronic Beep Beep", 
     url: alarmClock3
   },
-    { 
-    name: "Industrial Buzzer Alert", 
+  { 
+    name: "Bedside Alarm", 
     url: alarmClock4
   }
 ];
@@ -44,15 +44,15 @@ const CloseIcon = () => (
 const THEMES = {
   light: { 
     bg: "#f3f2f1", cardBg: "#ffffff", text: "#323130", border: "#edebe9",
-    outerBorder: "#cccccc" // Added subtle gray for selection focus
+    outerBorder: "#cccccc"
   },
   dark: { 
     bg: "#1b1a19", cardBg: "#292827", text: "#f3f2f1", border: "#484644",
-    outerBorder: "#3a3938" // Added matching dark line
+    outerBorder: "#3a3938"
   },
   matrix: { 
     bg: "#000000", cardBg: "#050c05", text: "#00ff00", border: "#005500",
-    outerBorder: "#00ff00" // Neon frame line
+    outerBorder: "#00ff00"
   },
   sunset: { 
     bg: "#fdf2f0", cardBg: "#fff0f0", text: "#4a0e17", border: "#fbc5c5",
@@ -62,57 +62,110 @@ const THEMES = {
 
 export default function Timer() {
   const [currentTheme, setCurrentTheme] = useState<keyof typeof THEMES>("light");
-  const [isConfigOpen, setIsConfigOpen] = useState<boolean>(false); // UI toggle tracking state
+  const [isConfigOpen, setIsConfigOpen] = useState<boolean>(false);
   
   const [inputHrs, setInputHrs] = useState<string>("0");
   const [inputMins, setInputMins] = useState<string>("1");
   const [inputSecs, setInputSecs] = useState<string>("0");
   const [selectedSound, setSelectedSound] = useState<string>(""); 
 
+  const [initialSeconds, setInitialSeconds] = useState<number>(60);
   const [totalSecondsLeft, setTotalSecondsLeft] = useState<number>(60);
   const [isActive, setIsActive] = useState<boolean>(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isAudioTesting, setIsAudioTesting] = useState<boolean>(false);
 
   const activeStyle = THEMES[currentTheme];
 
-  // Your exact countdown loops and audio triggers remain unchanged
-  useEffect(() => {
-    let intervalId: any = null;
-    if (isActive && totalSecondsLeft > 0) {
-      intervalId = setInterval(() => setTotalSecondsLeft((prev) => prev - 1), 1000);
-    } else if (isActive && totalSecondsLeft === 0) {
-      setIsActive(false);
-      if (audioRef.current) audioRef.current.play().catch(() => {});
-    }
-    return () => { if (intervalId) clearInterval(intervalId); };
-  }, [isActive, totalSecondsLeft]);
-
-  // Place this side-effect loop right next to your existing timer interval useEffect hook
-// Update this specific synchronization hook in your code:
+  // Instantiates audio element whenever selection shifts
 useEffect(() => {
-  // ONLY overwrite the time if the timer is idle AND the configuration menu is open
-  if (!isActive && isConfigOpen) {
-    const hrs = parseInt(inputHrs, 10) || 0;
-    const mins = parseInt(inputMins, 10) || 0;
-    const secs = parseInt(inputSecs, 10) || 0;
-    
-    setTotalSecondsLeft((hrs * 3600) + (mins * 60) + secs);
-  }
-}, [inputHrs, inputMins, inputSecs, isActive, isConfigOpen]); // Added isConfigOpen to dependencies
+  // 1. Kill any active sound previews or countdown alarms when the dropdown shifts
+  stopAlarm(); 
 
+  // 2. Initialize the fresh audio module with the new track path
+  if (selectedSound) {
+    audioRef.current = new Audio(selectedSound);
+  } else if (ALARM_SOUNDS.length > 0) {
+    // Fallback default index anchor tracking assignment
+    audioRef.current = new Audio(ALARM_SOUNDS[0].url);
+  }
+}, [selectedSound]);
+
+  // Countdown processing engine interval loop
+  useEffect(() => {
+  let intervalId: any = null;
+  
+  if (isActive) {
+    intervalId = setInterval(() => {
+      setTotalSecondsLeft((prev) => {
+        // If the timer reaches 1, the next tick is zero
+        if (prev <= 1) {
+          setIsActive(false); // Stop the loop interval cleanly
+          if (audioRef.current) audioRef.current.play().catch(() => {});
+          return 0;
+        }
+        return prev - 1; // Otherwise, subtract 1 second normally
+      });
+    }, 1000);
+  }
+  
+  return () => { if (intervalId) clearInterval(intervalId); };
+}, [isActive]);
+
+  // Sync inputs with layout only when idle and panel is active
+  useEffect(() => {
+    if (!isActive && isConfigOpen) {
+      const hrs = parseInt(inputHrs, 10) || 0;
+      const mins = parseInt(inputMins, 10) || 0;
+      const secs = parseInt(inputSecs, 10) || 0;
+      
+      setTotalSecondsLeft((hrs * 3600) + (mins * 60) + secs);
+    }
+  }, [inputHrs, inputMins, inputSecs, isActive, isConfigOpen]);
 
 const stopAlarm = () => {
   if (audioRef.current) {
     audioRef.current.pause();
-    audioRef.current.currentTime = 0; // Rewinds the track completely back to the start
+    audioRef.current.currentTime = 0;
+  }
+  setIsAudioTesting(false); // Reset the button label state
+};
+
+  const handleTestSound = () => {
+  if (!audioRef.current) return;
+
+  if (isAudioTesting) {
+    // If it's already playing, stop it and reset state
+    audioRef.current.pause();
+    audioRef.current.currentTime = 0;
+    setIsAudioTesting(false);
+  } else {
+    // Stop any active countdown alarm sound first
+    stopAlarm();
+    
+    // Play the current selection stream
+    audioRef.current.play()
+      .then(() => {
+        setIsAudioTesting(true);
+        
+        // Automatically flip the button state back to "Test" when the sound file ends naturally
+        if (audioRef.current) {
+          audioRef.current.onended = () => {
+            setIsAudioTesting(false);
+          };
+        }
+      })
+      .catch((err) => {
+        console.warn("Audio playback blocked or failed:", err);
+      });
   }
 };
 
-const handleStartStop = () => {
+  const handleStartStop = () => {
   if (!isActive) {
-    stopAlarm(); // Clear any running alert if starting fresh
+    stopAlarm();
     
-    // 1. Check if we are starting fresh from zero, or resuming a paused timer
+    // Only capture new input configs if we are launching a fresh timer
     if (totalSecondsLeft === 0) {
       const hrs = parseInt(inputHrs, 10) || 0;
       const mins = parseInt(inputMins, 10) || 0;
@@ -121,42 +174,41 @@ const handleStartStop = () => {
       const calculatedTotal = (hrs * 3600) + (mins * 60) + secs;
       
       if (calculatedTotal > 0) {
+        setInitialSeconds(calculatedTotal); // Cache the new baseline value explicitly
         setTotalSecondsLeft(calculatedTotal);
         setIsActive(true);
         setIsConfigOpen(false);
       }
     } else {
-      // 2. RESUME: If totalSecondsLeft is greater than 0, just turn the clock back on!
+      // Resume from pause cleanly
       setIsActive(true);
       setIsConfigOpen(false);
     }
   } else {
-    // PAUSE: Just turn off the active state interval loop
+    // Pause action handler
     setIsActive(false);
   }
 };
-
 
   const handleReset = () => {
     setIsActive(false);
-    if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; }
-    setTotalSecondsLeft(0);
+    stopAlarm();
+    setTotalSecondsLeft(initialSeconds);
   };
 
-const formatTimeDisplay = (masterSeconds: number) => {
-  const hrs = Math.floor(masterSeconds / 3600);
-  const mins = Math.floor((masterSeconds % 3600) / 60);
-  const secs = masterSeconds % 60;
+  const formatTimeDisplay = (masterSeconds: number) => {
+    const hrs = Math.floor(masterSeconds / 3600);
+    const mins = Math.floor((masterSeconds % 3600) / 60);
+    const secs = masterSeconds % 60;
 
-  const pad = (num: number) => String(num).padStart(2, "0");
+    const pad = (num: number) => String(num).padStart(2, "0");
 
-  // Conditional format mapping: Drops the hour digits if they evaluate to zero
-  if (hrs > 0) {
-    return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
-  } else {
-    return `${pad(mins)}:${pad(secs)}`;
-  }
-};
+    if (hrs > 0) {
+      return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+    } else {
+      return `${pad(mins)}:${pad(secs)}`;
+    }
+  };
 
   return (
     <div style={{
@@ -171,7 +223,9 @@ const formatTimeDisplay = (masterSeconds: number) => {
       position: "relative",
       boxSizing: "border-box",
       padding: "20px",
-      overflow: "hidden"
+      overflow: "hidden",
+      border: `2px solid ${activeStyle.outerBorder}`,
+      borderRadius: "4px"
     }}>
       
       {/* Floating Gear Action Anchor (Top Right Corner) */}
@@ -198,17 +252,16 @@ const formatTimeDisplay = (masterSeconds: number) => {
       {/* Main High-Visibility Digital Clock Face View */}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "20px", width: "100%" }}>
         <h1 style={{
-  // This says: Minimum 1.5rem, scale naturally at 11% of viewport width, but hard-stop at 5.5rem max.
-  fontSize: "clamp(1.5rem, 11vw, 5.5rem)", 
-  margin: 0,
-  fontFamily: "monospace",
-  fontWeight: "bold",
-  lineHeight: 1,
-  whiteSpace: "nowrap", // Crucial: Stops the clock text from ever breaking onto two lines
-  color: totalSecondsLeft === 0 ? "#d13438" : activeStyle.text
-}}>
-  {formatTimeDisplay(totalSecondsLeft)}
-</h1>
+          fontSize: "clamp(1.5rem, 11vw, 5.5rem)", 
+          margin: 0,
+          fontFamily: "monospace",
+          fontWeight: "bold",
+          lineHeight: 1,
+          whiteSpace: "nowrap",
+          color: totalSecondsLeft === 0 ? "#d13438" : activeStyle.text
+        }}>
+          {formatTimeDisplay(totalSecondsLeft)}
+        </h1>
 
         {/* Display Primary Controls inline with the clock for rapid click actions */}
         <div style={{ display: "flex", gap: "10px" }}>
@@ -226,106 +279,105 @@ const formatTimeDisplay = (masterSeconds: number) => {
   <div style={{
     position: "absolute",
     top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: `${activeStyle.bg}E6`, /* 90% opacity alpha hex mix */
-    backdropFilter: "blur(6px)",
+    backgroundColor: `${activeStyle.bg}FA`, /* Increased alpha opacity for sharp reading on tiny views */
+    backdropFilter: "blur(4px)",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
     zIndex: 5,
-    padding: "clamp(10px, 3vw, 20px)",
+    padding: "6px", /* Ultra tight safety border padding */
     boxSizing: "border-box"
   }}>
     <div style={{
       width: "100%",
-      maxWidth: "360px",
-      maxHeight: "90vh", /* Ensures the menu never gets taller than the widget container */
+      maxHeight: "95vh",
+      overflowY: "auto",
       backgroundColor: activeStyle.cardBg,
       border: `1px solid ${activeStyle.border}`,
-      borderRadius: "12px",
-      padding: "clamp(12px, 4vw, 25px)",
-      boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
+      borderRadius: "8px",
+      padding: "10px", /* Tight interior workspace padding */
+      boxShadow: "0 6px 20px rgba(0,0,0,0.12)",
       display: "flex",
       flexDirection: "column",
-      gap: "clamp(8px, 2.5vh, 15px)", /* Responsive spacing between menu items */
-      boxSizing: "border-box",
-      overflow: "hidden" /* Internal protection */
+      gap: "8px", /* Tighter gap grouping */
+      boxSizing: "border-box"
     }}>
       
-      {/* Scalable Section Header */}
-      <h3 style={{ 
-        margin: 0, 
-        fontSize: "clamp(0.9rem, 3.5vw, 1.2rem)", 
-        fontWeight: "bold",
-        color: activeStyle.text 
-      }}>
-        Timer Configurations
-      </h3>
+      {/* Micro Section Header Grid Layout including the Close Action Button right next to it */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <h3 style={{ margin: 0, fontSize: "clamp(0.75rem, 2.8vw, 0.95rem)", fontWeight: "bold", color: activeStyle.text }}>
+          Timer Configurations
+        </h3>
+      </div>
       
-      {/* Entry Duration Track Grid (Hours / Minutes / Seconds) */}
-        <div style={{ 
+      {/* Entry Duration Track Horizontal Flow Grid */}
+      <div style={{ 
         display: "grid", 
-        gridTemplateColumns: "repeat(3, minmax(0, 1fr))", /* Forces equal truncation protection */
-        gap: "clamp(4px, 1vw, 8px)",
+        gridTemplateColumns: "1fr 1fr 1fr", 
+        gap: "4px",
         width: "100%"
-        }}>
-        {/* Style override targeting the inner input scales */}
-        <Field label={<span style={{ fontSize: "clamp(0.7rem, 2.5vw, 0.9rem)" }}>Hours</span>}>
-  <Input 
-    type="number" 
-    min="0" 
-    value={inputHrs} 
-    onChange={(_e, d) => setInputHrs(d.value)} 
-    style={{ fontSize: "clamp(0.8rem, 2.5vw, 1rem)", width: "100%", minWidth: "40px" }} /* Added width & minWidth */
-  />
-</Field>
-<Field label={<span style={{ fontSize: "clamp(0.7rem, 2.5vw, 0.9rem)" }}>Mins</span>}>
-  <Input 
-    type="number" 
-    min="0" 
-    max="59" 
-    value={inputMins} 
-    onChange={(_e, d) => setInputMins(d.value)} 
-    style={{ fontSize: "clamp(0.8rem, 2.5vw, 1rem)", width: "100%", minWidth: "40px" }} 
-  />
-</Field>
-<Field label={<span style={{ fontSize: "clamp(0.7rem, 2.5vw, 0.9rem)" }}>Secs</span>}>
-  <Input 
-    type="number" 
-    min="0" 
-    max="59" 
-    value={inputSecs} 
-    onChange={(_e, d) => setInputSecs(d.value)} 
-    style={{ fontSize: "clamp(0.8rem, 2.5vw, 1rem)", width: "100%", minWidth: "40px" }} 
-  />
-</Field>
+      }}>
+        {/* We use an inline style flex row wrapper to force the labels to sit next to the fields! */}
+        <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+          <span style={{ fontSize: "clamp(0.65rem, 2.2vw, 0.8rem)", opacity: 0.8 }}>H:</span>
+          <Input type="number" min="0" value={inputHrs} onChange={(_e, d) => setInputHrs(d.value)} style={{ fontSize: "0.8rem", height: "24px", minWidth: "30px", width: "100%" }} />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+          <span style={{ fontSize: "clamp(0.65rem, 2.2vw, 0.8rem)", opacity: 0.8 }}>M:</span>
+          <Input type="number" min="0" max="59" value={inputMins} onChange={(_e, d) => setInputMins(d.value)} style={{ fontSize: "0.8rem", height: "24px", minWidth: "30px", width: "100%" }} />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+          <span style={{ fontSize: "clamp(0.65rem, 2.2vw, 0.8rem)", opacity: 0.8 }}>S:</span>
+          <Input type="number" min="0" max="59" value={inputSecs} onChange={(_e, d) => setInputSecs(d.value)} style={{ fontSize: "0.8rem", height: "24px", minWidth: "30px", width: "100%" }} />
+        </div>
       </div>
 
-      {/* Profile Dropdowns - Styled with responsive typography */}
-      <Field label={<span style={{ fontSize: "clamp(0.7rem, 2.5vw, 0.9rem)" }}>Alarm Profile</span>}>
-        <Select value={selectedSound} onChange={(_e, d) => setSelectedSound(d.value)} style={{ fontSize: "clamp(0.8rem, 2.5vw, 1rem)", width: "100%" }}>
+      {/* Profile Audio Dropdown Row Layout */}
+      <div style={{ display: "flex", alignItems: "center", gap: "8px", width: "100%" }}>
+        <span style={{ fontSize: "clamp(0.65rem, 2.2vw, 0.8rem)", minWidth: "40px", opacity: 0.8 }}>Sound:</span>
+        <Select 
+          value={selectedSound} 
+          onChange={(_e, d) => setSelectedSound(d.value)} 
+          style={{ fontSize: "0.8rem", height: "24px", flex: 1 }}
+        >
           {ALARM_SOUNDS.map((sound) => (
             <option key={sound.url} value={sound.url}>{sound.name}</option>
           ))}
         </Select>
-      </Field>
+        <Button
+          appearance={isAudioTesting ? "primary" : "outline"}
+          onClick={handleTestSound}
+          style={{ fontSize: "0.7rem", height: "24px", padding: "0 6px", minHeight: "24px" }}
+        >
+          {isAudioTesting ? "Stop" : "Test"}
+        </Button>
+      </div>
 
-      <Field label={<span style={{ fontSize: "clamp(0.7rem, 2.5vw, 0.9rem)" }}>Theme Appearance</span>}>
-        <Select value={currentTheme} onChange={(_e, d) => setCurrentTheme(d.value as any)} style={{ fontSize: "clamp(0.8rem, 2.5vw, 1rem)", width: "100%" }}>
-          <option value="light">Classic Light</option>
-          <option value="dark">Pro Dark Mode</option>
-          <option value="matrix">Terminal Green</option>
-          <option value="sunset">Warm Sunset</option>
+      {/* Theme Selection Dropdown Row Layout */}
+      <div style={{ display: "flex", alignItems: "center", gap: "8px", width: "100%" }}>
+        <span style={{ fontSize: "clamp(0.65rem, 2.2vw, 0.8rem)", minWidth: "40px", opacity: 0.8 }}>Theme:</span>
+        <Select 
+          value={currentTheme} 
+          onChange={(_e, d) => setCurrentTheme(d.value as any)} 
+          style={{ fontSize: "0.8rem", height: "24px", flex: 1 }}
+        >
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="matrix">Matrix</option>
+          <option value="sunset">Sunset</option>
         </Select>
-      </Field>
+      </div>
 
-      {/* Responsive Interaction Action Button */}
+      {/* Mini Dismiss Button */}
       <Button 
         appearance="subtle" 
         onClick={() => setIsConfigOpen(false)} 
         style={{ 
-          marginTop: "4px",
-          fontSize: "clamp(0.8rem, 2.5vw, 1rem)",
-          padding: "8px"
+          marginTop: "2px",
+          fontSize: "0.75rem",
+          height: "26px",
+          minHeight: "26px",
+          width: "100%"
         }}
       >
         Apply & Close

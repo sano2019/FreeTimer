@@ -40,8 +40,8 @@
         <AllFormFactors>
           <ExtensionPoint xsi:type="ContentApp">
             <SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/>
-            <RequestedWidth>400</RequestedWidth>
-            <RequestedHeight>300</RequestedHeight>
+            <RequestedWidth>360</RequestedWidth>
+            <RequestedHeight>140</RequestedHeight>
           </ExtensionPoint>
         </AllFormFactors>
       </Host>
