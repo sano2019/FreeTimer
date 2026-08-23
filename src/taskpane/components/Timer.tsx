@@ -3,10 +3,10 @@ import { useState, useEffect, useRef } from "react";
 import { Button, Input, Select } from "@fluentui/react-components";
 import { THEMES, useTimerStyles } from "./Timer.styles";
 
-import alarmClock1 from "../../../assets/alarms/Alarm_clock_-_01.ogg";
-import alarmClock2 from "../../../assets/alarms/Alarmclock-mechanical.ogg";
-import alarmClock3 from "../../../assets/alarms/Beep_alarm_clock.ogg";
-import alarmClock4 from "../../../assets/alarms/Sonnerie_classique_reveil.ogg";
+import alarmClock1 from "../../../assets/alarms/compressed_Alarm_clock_-_01.ogg";
+import alarmClock2 from "../../../assets/alarms/compressed_Alarmclock-mechanical.ogg";
+import alarmClock3 from "../../../assets/alarms/compressed_Beep_alarm_clock.ogg";
+import alarmClock4 from "../../../assets/alarms/compressed_Sonnerie_classique_reveil.ogg";
 
 const ALARM_SOUNDS = [
   { name: "Digital Beep Loop", url: alarmClock1 },
