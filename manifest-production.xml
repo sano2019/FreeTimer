@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp 
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" 
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" 
+  xmlns:ov="http://microsoft.com" 
+  xsi:type="ContentApp">
+  
+  <Id>524eff60-d724-4f72-a6a4-b52a7fcefb0c</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Contoso</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="FreeTimer"/>
+  <Description DefaultValue="An interactive on-slide timer widget."/>
+  
+  <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icon-64.png"/>
+<SupportUrl DefaultValue="https://github.io/FreeTimer/support.html"/>  
+  <AppDomains>
+    <AppDomain>https://wikimedia.org</AppDomain>
+    <AppDomain>https://github.io</AppDomain>
+  </AppDomains>
+  
+  <Hosts>
+    <Host Name="Presentation"/>
+  </Hosts>
+  
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://github.io"/>
+    <RequestedWidth>360</RequestedWidth>
+    <RequestedHeight>180</RequestedHeight>
+  </DefaultSettings>
+  
+  <Permissions>ReadWriteDocument</Permissions>
+  
+  <!-- Version Overrides for cleaner layout handling in newer Office builds -->
+  <VersionOverrides xmlns="http://microsoft.com" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Presentation">
+        <AllFormFactors>
+          <ExtensionPoint xsi:type="ContentApp">
+          <SourceLocation DefaultValue="https://github.io"/>
+          <RequestedWidth>360</RequestedWidth>
+          <RequestedHeight>180</RequestedHeight>
+        </ExtensionPoint>
+        </AllFormFactors>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16x16" DefaultValue="https://localhost:3000/assets/icon-16.png"/>
+        <bt:Image id="Icon.32x32" DefaultValue="https://localhost:3000/assets/icon-32.png"/>
+        <bt:Image id="Icon.80x80" DefaultValue="https://localhost:3000/assets/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls/>
+      <bt:ShortStrings/>
+      <bt:LongStrings/>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
