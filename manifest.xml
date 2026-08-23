@@ -29,7 +29,7 @@
     <SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/>
     <RequestedWidth>360</RequestedWidth>
     <RequestedHeight>140</RequestedHeight>
-  </DefaultSettings>
+  </DefaultSettings> 
   
   <Permissions>ReadWriteDocument</Permissions>
   
