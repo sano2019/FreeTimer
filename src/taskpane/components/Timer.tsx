@@ -87,6 +87,31 @@ export default function Timer() {
   }
 }, [inputHrs, inputMins, inputSecs, isActive, isConfigOpen]);
 
+useEffect(() => {
+  // Check if Office settings exist for each value, otherwise fall back to your defaults
+  const savedTheme = Office.context.document.settings.get("timerTheme");
+  const savedSound = Office.context.document.settings.get("timerSound");
+  const savedHrs = Office.context.document.settings.get("timerHrs");
+  const savedMins = Office.context.document.settings.get("timerMins");
+  const savedSecs = Office.context.document.settings.get("timerSecs");
+
+  if (savedTheme) setCurrentTheme(savedTheme);
+  if (savedSound) setSelectedSound(savedSound);
+  if (savedHrs) setInputHrs(savedHrs);
+  if (savedMins) setInputMins(savedMins);
+  if (savedSecs) setInputSecs(savedSecs);
+
+  // Calculate the starting layout clock countdown pool from saved values
+  const hrs = parseInt(savedHrs || "0", 10);
+  const mins = parseInt(savedMins || "1", 10);
+  const secs = parseInt(savedSecs || "0", 10);
+  const total = (hrs * 3600) + (mins * 60) + secs;
+  
+  setTotalSecondsLeft(total);
+  setInitialSeconds(total);
+}, []);
+
+
   const stopAlarm = () => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -144,6 +169,27 @@ export default function Timer() {
 
     return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
   };
+
+  const handleApplyAndClose = () => {
+  // 1. Stage the key/value pairs into Office memory
+  Office.context.document.settings.set("timerTheme", currentTheme);
+  Office.context.document.settings.set("timerSound", selectedSound);
+  Office.context.document.settings.set("timerHrs", inputHrs);
+  Office.context.document.settings.set("timerMins", inputMins);
+  Office.context.document.settings.set("timerSecs", inputSecs);
+
+  // 2. Write and save the keys permanently to the active PPTX file metadata container
+  Office.context.document.settings.saveAsync((asyncResult) => {
+    if (asyncResult.status === Office.AsyncResultStatus.Failed) {
+      console.error("Settings save failed:", asyncResult.error.message);
+    } else {
+      console.log("Settings successfully saved to document!");
+    }
+  });
+
+  // 3. Dismiss the configuration overlay panel layout
+  setIsConfigOpen(false);
+};
 
   return (
     <div 
@@ -203,18 +249,65 @@ export default function Timer() {
               </h3>
             </div>
             
-            <div className={styles.durationGrid}>
+<div className={styles.durationGrid}>
+  {/* Hours Input: Enforce a minimum of 0, no maximum */}
   <div className={styles.inlineInputWrapper}>
     <span className={styles.inputLabelText}>H:</span>
-    <Input type="number" min="0" value={inputHrs} onChange={(_e, d) => setInputHrs(d.value)} className={styles.inputFieldOverride} />
+    <Input 
+      type="number" 
+      min="0" 
+      value={inputHrs} 
+      onChange={(_e, d) => {
+        const val = parseInt(d.value, 10);
+        // If empty or negative, default back to "0"
+        setInputHrs(isNaN(val) || val < 0 ? "0" : String(val));
+      }} 
+      className={styles.inputFieldOverride} 
+    />
   </div>
+
+  {/* Minutes Input: Enforce absolute 0-59 bounds */}
   <div className={styles.inlineInputWrapper}>
     <span className={styles.inputLabelText}>M:</span>
-    <Input type="number" min="0" max="59" value={inputMins} onChange={(_e, d) => setInputMins(d.value)} className={styles.inputFieldOverride} />
+    <Input 
+      type="number" 
+      min="0" 
+      max="59" 
+      value={inputMins} 
+      onChange={(_e, d) => {
+        const val = parseInt(d.value, 10);
+        if (isNaN(val) || val < 0) {
+          setInputMins("0");
+        } else if (val > 59) {
+          setInputMins("59"); // Clamp hard at 59
+        } else {
+          setInputMins(String(val));
+        }
+      }} 
+      className={styles.inputFieldOverride} 
+    />
   </div>
+
+  {/* Seconds Input: Enforce absolute 0-59 bounds */}
   <div className={styles.inlineInputWrapper}>
     <span className={styles.inputLabelText}>S:</span>
-    <Input type="number" min="0" max="59" value={inputSecs} onChange={(_e, d) => setInputSecs(d.value)} className={styles.inputFieldOverride} />
+    <Input 
+      type="number" 
+      min="0" 
+      max="59" 
+      value={inputSecs} 
+      onChange={(_e, d) => {
+        const val = parseInt(d.value, 10);
+        if (isNaN(val) || val < 0) {
+          setInputSecs("0");
+        } else if (val > 59) {
+          setInputSecs("59"); // Clamp hard at 59
+        } else {
+          setInputSecs(String(val));
+        }
+      }} 
+      className={styles.inputFieldOverride} 
+    />
   </div>
 </div>
 
@@ -248,9 +341,13 @@ export default function Timer() {
               </Select>
             </div>
 
-            <Button appearance="subtle" onClick={() => setIsConfigOpen(false)} className={styles.dismissButton}>
-              Apply & Close
-            </Button>
+            <Button 
+  appearance="subtle" 
+  onClick={handleApplyAndClose} /* Updated to save your configurations natively */
+  className={styles.dismissButton}
+>
+  Apply & Close
+</Button>
           </div>
         </div>
       )}

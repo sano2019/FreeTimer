@@ -121,7 +121,7 @@ export const useTimerStyles = makeStyles({
     flexDirection: "row",
     alignItems: "center", 
     gap: "4px",
-    width: "65px",               
+    width: "75px",               
     boxSizing: "border-box"
   },
   inputLabelText: {
@@ -132,7 +132,7 @@ export const useTimerStyles = makeStyles({
     fontSize: "0.8rem", 
     height: "24px", 
     width: "100%",               
-    minWidth: "45px"             
+    minWidth: "55px"             
   },
   dropdownRowWrapper: {
     display: "flex", 
