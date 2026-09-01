@@ -369,7 +369,6 @@ export default function Timer() {
                 appearance={isAudioTesting ? "primary" : "outline"}
                 onClick={handleTestSound}
                 className={styles.testButtonOverride} /* Reusing your original class */
-                style={{ width: "100%" }} /* Adding the width override inline */
               >
                 {isAudioTesting ? "Stop Sound Preview" : "Test Sound Preview"}
               </Button>
@@ -379,7 +378,7 @@ export default function Timer() {
               <span className={styles.dropdownLabelText}>Theme:</span>
               <Select
                 value={currentTheme}
-                onChange={(_e, d) => setCurrentTheme(d.value as any)}
+                onChange={(_e, d) => setCurrentTheme(d.value as keyof typeof THEMES)}
                 className={styles.selectOverride}
               >
                 <option value="light">Light</option>

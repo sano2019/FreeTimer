@@ -7,8 +7,8 @@ export const THEMES = {
     text: "#323130",
     border: "#edebe9",
     outerBorder: "#cccccc",
-    highlightText: "#ffffff", // Crisp white text...
-    highlightBg: "#0078d4", // ...against a professional Microsoft blue focus background!
+    highlightText: "#ffffff",
+    highlightBg: "#0078d4",
   },
   dark: {
     bg: "#1b1a19",
@@ -16,8 +16,8 @@ export const THEMES = {
     text: "#f3f2f1",
     border: "#484644",
     outerBorder: "#3a3938",
-    highlightText: "#1b1a19", // Dark charcoal text...
-    highlightBg: "#ffffff", // ...against a solid white focus box.
+    highlightText: "#1b1a19",
+    highlightBg: "#ffffff",
   },
   matrix: {
     bg: "#000000",
@@ -25,8 +25,8 @@ export const THEMES = {
     text: "#00ff00",
     border: "#005500",
     outerBorder: "#00ff00",
-    highlightText: "#000000", // Absolute black text...
-    highlightBg: "#00ff00", // ...against a glowing neon green focus box.
+    highlightText: "#000000",
+    highlightBg: "#00ff00",
   },
   sunset: {
     bg: "#fdf2f0",
@@ -34,12 +34,11 @@ export const THEMES = {
     text: "#4a0e17",
     border: "#fbc5c5",
     outerBorder: "#fbc5c5",
-    highlightText: "#fdf2f0", // Soft cream/pink text...
-    highlightBg: "#4a0e17", // ...against a deep burgundy focus block!
+    highlightText: "#fdf2f0",
+    highlightBg: "#4a0e17",
   },
 };
 
-// ===== ADD THE ARROW FUNCTION SYNTX WRAPPER HERE =====
 export const useTimerStyles = makeStyles({
   rootContainer: {
     width: "100vw",
@@ -86,7 +85,7 @@ export const useTimerStyles = makeStyles({
     gap: "10px",
     "& button": {
       color: "var(--theme-text-color) !important",
-      borderColour: "var(--theme-border-color) !important", // Kept your local spelling
+      border: "1px solid var(--theme-border-color) !important",
     },
   },
   modalBackdrop: {
@@ -133,7 +132,7 @@ export const useTimerStyles = makeStyles({
     width: "100%",
     boxSizing: "border-box",
     gap: "12px",
-    marginBottom: "4px" /* Gives breathing room before the dropdown groups start */,
+    marginBottom: "4px" ,
   },
   inlineInputWrapper: {
     display: "flex",
@@ -155,7 +154,7 @@ export const useTimerStyles = makeStyles({
   },
   dropdownRowWrapper: {
     display: "flex",
-    // ===== KEY FIX: Stack labels above dropdown fields vertically =====
+
     flexDirection: "column",
     alignItems: "flex-start",
     gap: "4px",
@@ -164,14 +163,14 @@ export const useTimerStyles = makeStyles({
   },
   dropdownLabelText: {
     fontSize: "clamp(0.65rem, 2.2vw, 0.8rem)",
-    fontWeight: "600" /* Slightly bolder for vertical section visibility tracking */,
+    fontWeight: "600" ,
     opacity: 0.9,
     margin: 0,
   },
   selectOverride: {
     fontSize: "0.8rem",
     height: "24px",
-    // ===== KEY FIX: Force Select boxes to take full structural container width =====
+
     width: "100%",
     boxSizing: "border-box",
   },
@@ -181,11 +180,11 @@ export const useTimerStyles = makeStyles({
     padding: "0 6px",
     minHeight: "24px",
     color: "var(--theme-text-color) !important",
-    borderColour: "var(--theme-border-color) !important",
-    // ===== KEY FIX: Matches dropdown sizing perfectly on its own row block =====
+    border: "1px solid var(--theme-border-color) !important",
+
     width: "100%",
     boxSizing: "border-box",
-    marginTop: "2px" /* Separates preview actions cleanly from the field data above */,
+    marginTop: "2px" ,
     ":focus-visible": {
       color: "var(--theme-highlight-text-color) !important",
       backgroundColor: "var(--theme-highlight-bg-color) !important",
@@ -204,7 +203,7 @@ export const useTimerStyles = makeStyles({
     },
   },
   dismissButton: {
-    marginTop: "8px" /* Shifts the primary close action safely away from standard configs */,
+    marginTop: "8px" ,
     fontSize: "0.75rem",
     height: "26px",
     minHeight: "26px",

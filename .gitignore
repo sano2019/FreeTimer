@@ -61,3 +61,4 @@ lerna-debug.log*
 # Mac and Windows index files that bloat commit logs
 .DS_Store
 Thumbs.db
+IDEA.md

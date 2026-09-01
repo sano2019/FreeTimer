@@ -1,4 +1,4 @@
-/* global PowerPoint console */
+
 
 export async function insertText(text: string) {
   try {
